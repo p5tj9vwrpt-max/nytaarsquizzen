@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Nytårstale-quizzen</title>
+<title>Bet på talen</title>
 <style>
   :root { --bg: linear-gradient(160deg, #0b1030 0%, #1a1450 55%, #2a1846 100%); --card: rgba(20,22,60,.82); --ink:#fbf7e9; --muted:#b9b5d6; --accent:#f5c542; --line:#3b3c7a; --ok:#5fd39a; --bad:#ff7a7a; --on:#1b1640; color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -33,7 +33,7 @@
   .bet.on { border-color:var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
   .odds { font-weight:600; color:var(--accent); white-space:nowrap; }
   details.cat { margin-bottom:8px; }
-  details.cat > summary { cursor:pointer; list-style:none; font-size:.85rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:12px 0 8px; padding:6px 0; user-select:none; }
+  details.cat > summary { cursor:pointer; list-style:none; font-size:1.15rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--accent); margin:14px 0 8px; padding:6px 0; user-select:none; }
   details.cat > summary::-webkit-details-marker { display:none; }
   details.cat > summary::before { content:"\25B8"; display:inline-block; margin-right:8px; transition: transform .15s; }
   details.cat[open] > summary::before { transform: rotate(90deg); }
@@ -62,8 +62,8 @@
 </head>
 <body>
 <main>
-  <h1>✨ Nytårstale-quizzen 🎆</h1>
-  <p class="sub">Legepenge. Alle starter med 100 kr. Gem dine væddemål her, og markér under talen, hvad der bliver sagt.</p>
+  <h1>✨ Bet på talen 🎆</h1>
+  <p class="sub">Alle starter med 100 kr. Gem dine væddemål her, og markér under talen, hvad der sker.</p>
 
   <div class="top">
     <div class="balance"><span>Din saldo</span><strong id="balance">–</strong></div>
@@ -176,10 +176,15 @@ const CLOTH = [
 ["Bærer briller",1.50],["Bærer lyst jakkesæt",5.0],["Bærer smoking med butterfly",4.5]
 ];
 
+const JOKERS = [
+['Han nyser',20],['Han er ikke på Amalienborg',20],['Han tager den stående',20],['Der er rod i papirerne',15],['Han slutter IKKE med "Gud Bevare Danmark"',50]
+];
+
 const BETS = [
   ...SPEECH.map(([w,o],i) => ({ id:"t"+i, cat:"Tale", text:'Siger "'+w+'"', odds:o, kind:"word" })),
   ...OU.map((o,i) => ({ id:"o"+i, cat:"Over/Under", text:o.text, odds:o.odds, kind:"ou", ou:o })),
-  ...CLOTH.map(([t,o],i) => ({ id:"p"+i, cat:"Påklædning", text:t, odds:o, kind:"cloth" }))
+  ...CLOTH.map(([t,o],i) => ({ id:"p"+i, cat:"Påklædning", text:t, odds:o, kind:"cloth" })),
+  ...JOKERS.map(([t,o],i) => ({ id:"j"+i, cat:"Jokers", text:t, odds:o, kind:"cloth" }))
 ];
 const BY_ID = Object.fromEntries(BETS.map(b => [b.id, b]));
 
@@ -354,7 +359,7 @@ function renderCounters() {
 function renderAnswers() {
   const ids = placedIds();
   if (!ids.size) return;
-  const cats = ["Tale", "Over/Under", "Påklædning"];
+  const cats = ["Tale", "Over/Under", "Påklædning", "Jokers"];
   $("answers").innerHTML = cats.map(c => {
     const list = BETS.filter(b => b.cat === c && ids.has(b.id) && b.kind !== "ou");
     if (!list.length) return "";
